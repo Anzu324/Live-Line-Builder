@@ -151,13 +151,17 @@ class AudioPatchSystem:
         self.backward_edges: dict[PortID, PortID] = {}
 
     # --- 単純な内部補助関数 ---
+
     def _get_equipment(self, port_id: PortID) -> EquipmentInstance:
+        """指定されたポートが属する機材を取得する"""
         return self.equipments[self.ports[port_id].equipment_id]
 
     def _add_equipment(self, eq: EquipmentInstance) -> None:
+        """機材を追加する（ポートや配線は別途追加する）"""
         self.equipments[eq.id] = eq
 
     def _add_port(self, port: PortInstance) -> None:
+        """ポートを追加する（機材は別途追加する）"""
         self.ports[port.id] = port
         if port.direction == PortDirection.OUT:
             self.forward_edges.setdefault(port.id, set())
@@ -187,6 +191,7 @@ class AudioPatchSystem:
 
         if p_a.direction == p_b.direction:
             raise InvalidConnectionError(port_a_id, port_b_id, p_a.direction)
+            # 同属性（IN同士/OUT同士）など、不適切なポート接続が行われた際のエラー
 
         out_port = p_a if p_a.direction == PortDirection.OUT else p_b
         in_port = p_b if p_a.direction == PortDirection.OUT else p_a
@@ -326,6 +331,7 @@ class AudioPatchSystem:
     # =====長さ・経路取得系関数=====
 
     def get_upstream_port_count(self, start_port_id: PortID) -> int:
+        """指定されたポートから上流へ向かって辿れるポートの最大数を返す"""
         if start_port_id not in self.ports:
             raise PortNotFoundError(start_port_id)
 
@@ -348,6 +354,7 @@ class AudioPatchSystem:
         return max_length
 
     def get_downstream_port_count(self, start_port_id: PortID) -> int:
+        """指定されたポートから下流へ向かって辿れるポートの最大数を返す"""
         if start_port_id not in self.ports:
             raise PortNotFoundError(start_port_id)
 
