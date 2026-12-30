@@ -120,6 +120,22 @@ class PatchTableModel(QAbstractTableModel):
         max_row_length = max(len(row) for row in self.filtered_dict)
         return max_row_length * 3
 
+    def columnName(self, column_index: int) -> str:
+        """列インデックスから列名を返す"""
+        if self._data is None or self._base_point_equipment_id is None:
+            return ""
+
+        if not self.filtered_dict:
+            return ""
+
+        max_row_length = max(len(row) for row in self.filtered_dict)
+        if column_index < 0 or column_index >= max_row_length * 3:
+            return ""
+
+        port_index = min(column_index, max_row_length - 1)
+        port = self.filtered_dict[0][port_index]
+        return port.name if isinstance(port, PortInstance) else str(port)
+
     def _cell_value_for_index(self, row_index: int, column_index: int) -> str | None:
         if not 0 <= row_index < len(self.filtered_dict):
             return None
@@ -156,7 +172,7 @@ class PatchTableModel(QAbstractTableModel):
             if orientation == Qt.Orientation.Horizontal:
                 # 列のヘッダー
                 headers = range(self.columnCount())
-                return str(headers[section])
+                return str(self.columnName(headers[section]))
             if orientation == Qt.Orientation.Vertical:
                 # 行のヘッダー（1, 2, 3...と表示する場合）
                 return str(section + 1)
