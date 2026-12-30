@@ -134,7 +134,12 @@ class PatchTableModel(QAbstractTableModel):
 
         port_index = min(column_index, max_row_length - 1)
         port = self.filtered_dict[0][port_index]
-        return port.name if isinstance(port, PortInstance) else str(port)
+
+        if isinstance(port, PortInstance):
+            eq_name = self._data.equipments[port.equipment_id].name
+            return eq_name + "\n" + port.name
+        else:
+            return str(port)
 
     def _cell_value_for_index(self, row_index: int, column_index: int) -> str | None:
         if not 0 <= row_index < len(self.filtered_dict):
