@@ -132,8 +132,8 @@ class PatchTableModel(QAbstractTableModel):
         if column_index < 0 or column_index >= max_row_length * 3:
             return ""
 
-        port_index = min(column_index, max_row_length - 1)
-        port = self.filtered_dict[0][port_index]
+        port_index = min(column_index, max_row_length * 3 - 1)
+        port = self.filtered_dict[0][port_index // 3]
 
         if isinstance(port, PortInstance):
             eq_name = self._data.equipments[port.equipment_id].name
@@ -145,7 +145,7 @@ class PatchTableModel(QAbstractTableModel):
         if not 0 <= row_index < len(self.filtered_dict):
             return None
 
-        row = self.filtered_dict[row_index]
+        row: list[PortInstance] = self.filtered_dict[row_index]
         if not row:
             return None
 
@@ -154,9 +154,16 @@ class PatchTableModel(QAbstractTableModel):
         if column_index < 0:
             return None
 
-        port_index = min(column_index, len(row) - 1)
-        port = row[port_index]
-        return port.name if isinstance(port, PortInstance) else str(port)
+        if column_index >= len(row) * 3:
+            return None
+
+        port = row[column_index // 3]
+        if column_index % 3 == 1:
+            return self._data.equipments[port.equipment_id].name
+        elif column_index % 3 == 2:
+            return port.name if isinstance(port, PortInstance) else str(port)
+        else:
+            return str(column_index // 3 + 1)
 
     # 必須: データを返す
     def data(
