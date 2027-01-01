@@ -17,6 +17,7 @@ from .audio_patch import (
     PortGender,
     PortID,
     PortInstance,
+    PortType,
 )
 
 
@@ -56,6 +57,11 @@ def _coerce_port_gender(flow: str) -> PortGender:
         if _coerce_port_direction(flow) == PortDirection.OUT
         else PortGender.FEMALE
     )
+
+
+def _coerce_port_type(flow: str) -> PortType:
+    """現状の簡易ルール: OUT は XLR, IN は XLR と扱う。"""
+    return PortType.XLR
 
 
 def _coerce_port_channel_no(value: str | int | None) -> int | None:
@@ -137,6 +143,7 @@ def register_equipment_definition(
                 id=PortID(port_row.port_id),
                 name=port_row.name,
                 direction=_coerce_port_direction(port_row.flow),
+                c_type=_coerce_port_type(port_row.flow),
                 gender=_coerce_port_gender(port_row.flow),
                 equipment_id=EquipmentID(port_row.equip_id),
                 channel_no=_coerce_port_channel_no(port_row.get("channel_no", None)),

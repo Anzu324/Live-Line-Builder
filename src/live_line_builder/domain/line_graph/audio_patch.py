@@ -1,4 +1,4 @@
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from enum import Enum
 from typing import NewType
@@ -25,6 +25,11 @@ class EquipmentCategory(Enum):
 class PortDirection(Enum):
     OUT = "OUT"
     IN = "IN"
+
+
+class PortType(Enum):
+    XLR = "XLR"
+    TRS = "TRS"
 
 
 # ポートの物理的形状を示す
@@ -109,6 +114,7 @@ class PortInstance:
     id: PortID
     name: str
     direction: PortDirection
+    c_type: PortType
     gender: PortGender
     equipment_id: EquipmentID
     channel_no: int | None = None
@@ -220,6 +226,22 @@ class AudioPatchSystem:
         if out_p.gender == in_p.gender:
             return "要 M-M変換" if out_p.gender == PortGender.MALE else "要 F-F変換"
         return None
+
+    # --- 検索機能 ---
+
+    def find_ports_by_equipment(
+        self,
+        equipment_id: EquipmentID,
+        gender: PortGender | None = None,
+        type: Iterable[PortType] | None = None,
+    ) -> list[PortInstance]:
+        """指定された機材に属するポートをすべて返す"""
+        ports = [p for p in self.ports.values() if p.equipment_id == equipment_id]
+        if gender is not None:
+            ports = [p for p in ports if p.gender == gender]
+        if type is not None:
+            ports = [p for p in ports if p.c_type in type]
+        return ports
 
     # --- グラフ探索 (Generatorで分離) ---
 
