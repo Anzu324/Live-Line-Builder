@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QWidget
 
 from live_line_builder.app_mock import mock_data
 from live_line_builder.domain.entities import ProjectDataEntity
-from live_line_builder.domain.line_graph.audio_patch import print_all_connections
+from live_line_builder.domain.line_graph.audio_patch_viewer import print_all_connections
 from live_line_builder.storages import ProjectRepository
 from live_line_builder.ui.controllers.audio_patch_controller import AudioPatchController
 from live_line_builder.ui.controllers.performance_tab_controller import (
