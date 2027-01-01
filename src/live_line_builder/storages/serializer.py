@@ -15,6 +15,7 @@ from live_line_builder.domain.line_graph.audio_patch import (
     PortGender,
     PortID,
     PortInstance,
+    PortType,
 )
 from live_line_builder.storages.schemas import (
     AudioPatchSystemSchema,
@@ -108,6 +109,7 @@ class ProjectSerializer:
                             id=PortID(port_schema.port_id),
                             name=port_schema.name,
                             direction=direction,
+                            c_type=PortType.XLR,  # デフォルトでXLRに設定
                             gender=gender,
                             equipment_id=eq.id,
                         )

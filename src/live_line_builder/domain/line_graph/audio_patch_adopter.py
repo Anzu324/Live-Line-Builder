@@ -97,6 +97,7 @@ def build_equipment_instance(
             id=PortID(i.port_id),
             name=i.name,
             direction=PortDirection.IN,
+            c_type=PortType.XLR,
             gender=PortGender.MALE,
             equipment_id=EquipmentID(i.equip_id),
             channel_no=None,
