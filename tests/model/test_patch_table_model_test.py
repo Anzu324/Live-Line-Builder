@@ -9,6 +9,7 @@ from live_line_builder.domain.line_graph.audio_patch import (
     PortDirection,
     PortGender,
     PortInstance,
+    PortType,
 )
 from live_line_builder.ui.models.audio_patch_model import PatchTableModel, Stream
 
@@ -34,48 +35,129 @@ def patch_system(qapp):
 
     # 楽器ポート
     sys._add_port(
-        PortInstance(VO_OUT, "Out", PortDirection.OUT, PortGender.MALE, EQ_VO)
-    )
-    sys._add_port(
-        PortInstance(LG_OUT, "Out", PortDirection.OUT, PortGender.MALE, EQ_LG)
-    )
-    sys._add_port(
-        PortInstance(LG_MIC_IN, "IN", PortDirection.IN, PortGender.FEMALE, EQ_LG_MIC, 1)
+        PortInstance(
+            VO_OUT,
+            "Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_VO,
+        )
     )
     sys._add_port(
         PortInstance(
-            LG_MIC_OUT, "Out", PortDirection.OUT, PortGender.MALE, EQ_LG_MIC, 1
+            LG_OUT,
+            "Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_LG,
+        )
+    )
+    sys._add_port(
+        PortInstance(
+            LG_MIC_IN,
+            "IN",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_LG_MIC,
+            1,
+        )
+    )
+    sys._add_port(
+        PortInstance(
+            LG_MIC_OUT,
+            "Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_LG_MIC,
+            1,
         )
     )
 
     # StageBox Ch1 (Vo用)
     sys._add_port(
-        PortInstance(SB_IN1, "Ch1 In", PortDirection.IN, PortGender.FEMALE, EQ_SB, 1)
+        PortInstance(
+            SB_IN1,
+            "Ch1 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_SB,
+            1,
+        )
     )
     sys._add_port(
-        PortInstance(SB_OUT1, "Ch1 Out", PortDirection.OUT, PortGender.MALE, EQ_SB, 1)
+        PortInstance(
+            SB_OUT1,
+            "Ch1 Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_SB,
+            1,
+        )
     )
 
     # StageBox Ch2 (Gt用)
     sys._add_port(
-        PortInstance(SB_IN2, "Ch2 In", PortDirection.IN, PortGender.FEMALE, EQ_SB, 2)
+        PortInstance(
+            SB_IN2,
+            "Ch2 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_SB,
+            2,
+        )
     )
     sys._add_port(
-        PortInstance(SB_OUT2, "Ch2 Out", PortDirection.OUT, PortGender.MALE, EQ_SB, 2)
+        PortInstance(
+            SB_OUT2,
+            "Ch2 Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_SB,
+            2,
+        )
     )
 
     # ミキサー入力
     sys._add_port(
-        PortInstance(MIX_IN1, "Ch1 In", PortDirection.IN, PortGender.FEMALE, EQ_MIX, 1)
+        PortInstance(
+            MIX_IN1,
+            "Ch1 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_MIX,
+            1,
+        )
     )
     sys._add_port(
-        PortInstance(MIX_IN2, "Ch2 In", PortDirection.IN, PortGender.FEMALE, EQ_MIX, 2)
+        PortInstance(
+            MIX_IN2,
+            "Ch2 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_MIX,
+            2,
+        )
     )
 
     # テスト用のAux出力(オス) - 性別エラー検証用
     sys._add_port(
         PortInstance(
-            MIX_AUX1_OUT, "Aux1 Out", PortDirection.OUT, PortGender.MALE, EQ_MIX
+            id=MIX_AUX1_OUT,
+            name="Aux1 Out",
+            direction=PortDirection.OUT,
+            c_type=PortType.XLR,
+            gender=PortGender.MALE,
+            equipment_id=EQ_MIX,
         )
     )
 

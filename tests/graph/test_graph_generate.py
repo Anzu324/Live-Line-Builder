@@ -12,7 +12,9 @@ from live_line_builder.domain.line_graph.audio_patch import (
     PortGender,
     PortInstance,
     PortNotFoundError,
+    PortType,
 )
+from live_line_builder.domain.line_graph.view_formatter import set_format_to_model
 
 
 @pytest.fixture
@@ -33,52 +35,129 @@ def patch_system():
 
     # 楽器・マイクポート
     sys._add_port(
-        PortInstance(VO_OUT, "Out", PortDirection.OUT, PortGender.MALE, EQ_VO)
-    )
-    sys._add_port(
-        PortInstance(LG_OUT, "Out", PortDirection.OUT, PortGender.MALE, EQ_LG)
-    )
-    sys._add_port(
-        PortInstance(LG_MIC_IN, "IN", PortDirection.IN, PortGender.FEMALE, EQ_LG_MIC, 1)
+        PortInstance(
+            VO_OUT,
+            "Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_VO,
+        )
     )
     sys._add_port(
         PortInstance(
-            LG_MIC_OUT, "Out", PortDirection.OUT, PortGender.MALE, EQ_LG_MIC, 1
+            LG_OUT,
+            "Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_LG,
+        )
+    )
+    sys._add_port(
+        PortInstance(
+            LG_MIC_IN,
+            "IN",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_LG_MIC,
+            1,
+        )
+    )
+    sys._add_port(
+        PortInstance(
+            LG_MIC_OUT,
+            "Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_LG_MIC,
+            1,
         )
     )
 
     # StageBox Ch1 (Vo用)
     sys._add_port(
-        PortInstance(SB_IN1, "Ch1 In", PortDirection.IN, PortGender.FEMALE, EQ_SB, 1)
+        PortInstance(
+            SB_IN1,
+            "Ch1 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_SB,
+            1,
+        )
     )
     sys._add_port(
-        PortInstance(SB_OUT1, "Ch1 Out", PortDirection.OUT, PortGender.MALE, EQ_SB, 1)
+        PortInstance(
+            SB_OUT1,
+            "Ch1 Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_SB,
+            1,
+        )
     )
 
     # StageBox Ch2 (Gt用)
     sys._add_port(
-        PortInstance(SB_IN2, "Ch2 In", PortDirection.IN, PortGender.FEMALE, EQ_SB, 2)
+        PortInstance(
+            SB_IN2,
+            "Ch2 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_SB,
+            2,
+        )
     )
     sys._add_port(
-        PortInstance(SB_OUT2, "Ch2 Out", PortDirection.OUT, PortGender.MALE, EQ_SB, 2)
+        PortInstance(
+            SB_OUT2,
+            "Ch2 Out",
+            PortDirection.OUT,
+            PortType.XLR,
+            PortGender.MALE,
+            EQ_SB,
+            2,
+        )
     )
 
     # ミキサー入力
     sys._add_port(
-        PortInstance(MIX_IN1, "Ch1 In", PortDirection.IN, PortGender.FEMALE, EQ_MIX, 1)
+        PortInstance(
+            MIX_IN1,
+            "Ch1 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_MIX,
+            1,
+        )
     )
     sys._add_port(
-        PortInstance(MIX_IN2, "Ch2 In", PortDirection.IN, PortGender.FEMALE, EQ_MIX, 2)
+        PortInstance(
+            MIX_IN2,
+            "Ch2 In",
+            PortDirection.IN,
+            PortType.XLR,
+            PortGender.FEMALE,
+            EQ_MIX,
+            2,
+        )
     )
 
     # テスト用のAux出力(オス) - 性別エラー検証用
     sys._add_port(
         PortInstance(
-            MIX_AUX1_OUT,
-            "Aux1 Out",
-            PortDirection.OUT,
-            PortGender.MALE,
-            EQ_MIX,
+            id=MIX_AUX1_OUT,
+            name="Aux1 Out",
+            direction=PortDirection.OUT,
+            c_type=PortType.XLR,
+            gender=PortGender.MALE,
+            equipment_id=EQ_MIX,
         )
     )
 
@@ -119,11 +198,12 @@ def test_add_equipment_dto_duplicate_error(patch_system):
         ),
         ports={
             VO_OUT: PortInstance(
-                VO_OUT,
-                "DupOut",
-                PortDirection.OUT,
-                PortGender.MALE,
-                EquipmentID("eq_dup"),
+                id=VO_OUT,
+                name="DupOut",
+                direction=PortDirection.OUT,
+                c_type=PortType.XLR,
+                gender=PortGender.MALE,
+                equipment_id=EquipmentID("eq_dup"),
             )
         },
         downstream_edges={},
@@ -232,3 +312,51 @@ def test_get_downstream_equipment_length(patch_system):
     # VO_OUT 起点で下流へ向かうと Vo.Mic(1) -> StageBox(2) -> Mixer(3) で計 3 台
     eq_count = patch_system.get_downstream_equipment_length(VO_OUT)
     assert eq_count == 3
+
+
+def test_set_format_to_model_builds_equipment_hierarchy(patch_system):
+    patch_system.connect_ports(VO_OUT, SB_IN1)
+    patch_system.connect_ports(SB_OUT1, MIX_IN1)
+    patch_system.connect_ports(LG_OUT, LG_MIC_IN)
+    patch_system.connect_ports(LG_MIC_OUT, SB_IN2)
+    patch_system.connect_ports(SB_OUT2, MIX_IN2)
+
+    mixer = patch_system.equipments[EQ_MIX]
+    root = set_format_to_model(patch_system, mixer)
+
+    assert root is not None
+    assert root.equipment == mixer
+    assert root.depth == 0
+    assert len(root.children) == 1
+
+    stagebox = root.children[0]
+    assert stagebox.equipment == patch_system.equipments[EQ_SB]
+    assert stagebox.depth == 1
+    assert {port.id for port in stagebox.upstream_ports} == {
+        SB_OUT1,
+        SB_IN1,
+        SB_OUT2,
+        SB_IN2,
+    }
+    assert {child.equipment.id for child in stagebox.children} == {EQ_VO}
+
+
+def test_set_format_to_model_accepts_multiple_roots(patch_system):
+    patch_system.connect_ports(VO_OUT, SB_IN1)
+    patch_system.connect_ports(SB_OUT1, MIX_IN1)
+
+    mixer = patch_system.equipments[EQ_MIX]
+    stagebox = patch_system.equipments[EQ_SB]
+
+    roots = set_format_to_model(patch_system, [stagebox, mixer])
+
+    assert isinstance(roots, list)
+    assert [root.equipment.id for root in roots] == [EQ_MIX]
+
+
+def test_set_format_to_model_returns_none_for_unknown_equipment(patch_system):
+    unknown = EquipmentInstance(
+        EquipmentID("unknown"), "Unknown", EquipmentCategory.MIC
+    )
+
+    assert set_format_to_model(patch_system, unknown) is None
