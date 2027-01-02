@@ -1,3 +1,6 @@
+"""ノードベースのAudioPatchSysytemをQtで扱いやすい木構造に成形するための関数群。
+"""
+
 from collections.abc import Iterable
 
 from .audio_patch import (
@@ -6,9 +9,6 @@ from .audio_patch import (
     PortDirection,
     PortInstance,
 )
-
-"""ノードベースのAudioPatchSysytemをQtで扱いやすいリストデータに成形するためのモデル群。
-"""
 
 
 def _get_reachable_upstream_equipment_ids(
@@ -48,6 +48,7 @@ def set_format_to_model(
     if not valid_startings:
         return [] if multiple_starts else None
 
+    # 計算前に検索範囲を絞り、重複を削除する
     effective_startings: list[EquipmentInstance] = []
     for index, equipment in enumerate(valid_startings):
         blockers = [
@@ -83,6 +84,7 @@ def set_format_to_model(
     equipment_layers: dict[str, EquipmentLayer] = {}
     processed_equipment_ids: set[str] = set()
 
+    # portの接続から機材ごとに算出する
     for starting_equipment in effective_startings:
         if starting_equipment.id in processed_equipment_ids:
             continue
@@ -128,7 +130,10 @@ def set_format_to_model(
 
 
 class EquipmentLayer:
-    """AudioPatchSystemを機材ごとの層状のデータに変換する"""
+    """AudioPatchSystemの機材情報を層状に表現する中間表現
+    
+    port情報は起点の機材に近い方を取得する。
+    """
 
     def __init__(self, equipment: EquipmentInstance, depth: int):
         self.equipment = equipment
